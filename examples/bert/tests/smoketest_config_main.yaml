@@ -1,5 +1,5 @@
 tokenizer_name: &tokenizer_name prajjwal1/bert-tiny
-max_seq_len: &max_seq_len 128
+max_seq_len: &max_seq_len 32
 mlm_probability: &mlm_probability 0.15
 
 # Run Name
