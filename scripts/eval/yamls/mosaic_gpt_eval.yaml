@@ -8,7 +8,7 @@ tokenizer:
     model_max_length: ${max_seq_len}
 
 model:
-  name: mosaic_gpt
+  name: mpt_causal_lm
   init_device: meta
   tokenizer_name: ${tokenizer_name}
   d_model: 768

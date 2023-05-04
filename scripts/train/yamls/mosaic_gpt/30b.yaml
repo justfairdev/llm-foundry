@@ -8,7 +8,7 @@ run_name: # If left blank, will be read from env var $COMPOSER_RUN_NAME
 
 # Model
 model:
-  name: mosaic_gpt
+  name: mpt_causal_lm
   init_device: meta
   d_model: 7168
   n_heads: 56

@@ -7,7 +7,7 @@ run_name: # If left blank, will be read from env var $COMPOSER_RUN_NAME
 # Model
 # These must match pretraining
 model:
-  name: mosaic_gpt
+  name: mpt_causal_lm
   init_device: meta
   d_model: 2048
   n_heads: 16 # Modified 24->16 so that d_head == 128 to statisfy FlashAttention
