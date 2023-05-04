@@ -8,7 +8,7 @@ from typing import List
 import torch
 from composer.loggers import InMemoryLogger, LoggerDestination
 from composer.trainer import Trainer
-from composer.utils import reproducibility
+from composer.utils import dist, get_device, reproducibility
 from omegaconf import DictConfig
 from omegaconf import OmegaConf as om
 
@@ -16,14 +16,12 @@ from llmfoundry.models.model_registry import COMPOSER_MODEL_REGISTRY
 from llmfoundry.utils.builders import (build_icl_evaluators, build_logger,
                                        build_tokenizer)
 
-if __name__ == '__main__':
-    yaml_path, args_list = sys.argv[1], sys.argv[2:]
-    with open(yaml_path) as f:
-        yaml_cfg = om.load(f)
-    cli_cfg = om.from_cli(args_list)
-    cfg = DictConfig(om.merge(yaml_cfg, cli_cfg))
 
-    reproducibility.seed_all(cfg.get('seed', 1234))
+def main(cfg):
+    cfg.dist_timeout = cfg.get('dist_timeout', 600.0)
+
+    reproducibility.seed_all(cfg.seed)
+    dist.initialize_dist(get_device(None), timeout=cfg.dist_timeout)
 
     # Build tokenizer and model
     tokenizer = build_tokenizer(cfg.tokenizer)
@@ -54,7 +52,9 @@ if __name__ == '__main__':
         load_path=load_path,
         load_weights_only=True,
         progress_bar=False,
-        log_to_console=True)
+        log_to_console=True,
+        dist_timeout=cfg.dist_timeout,
+    )
 
     if torch.cuda.is_available():
         torch.cuda.synchronize()
@@ -70,3 +70,12 @@ if __name__ == '__main__':
         if key in in_memory_logger.data:
             result = in_memory_logger.data[key][0][1].item()
             print(f'{key}: {result}')
+
+
+if __name__ == '__main__':
+    yaml_path, args_list = sys.argv[1], sys.argv[2:]
+    with open(yaml_path) as f:
+        yaml_cfg = om.load(f)
+    cli_cfg = om.from_cli(args_list)
+    cfg = om.merge(yaml_cfg, cli_cfg)
+    main(cfg)
